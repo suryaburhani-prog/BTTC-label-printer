@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Static Label Printer</title>
+    <style>
+        /* --- UI Styles (Visible on Screen Only) --- */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            padding: 10px;
+            font-family: monospace;
+            resize: vertical;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        button:hover { background-color: #0056b3; }
+        button.print-btn { background-color: #28a745; }
+        button.print-btn:hover { background-color: #218838; }
+
+        /* --- Live Preview Styles --- */
+        #preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: #ddd;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        /* Define your exact sticker dimensions here for the screen layout */
+        .label {
+            background: white;
+            width: 4in;          /* Target Width */
+            height: 2in;         /* Target Height */
+            padding: 0.2in;
+            box-sizing: border-box;
+            border: 1px dashed #999; /* Visual boundary guide on screen */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .part-number {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+        .description {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.2;
+        }
+
+        /* --- Print Styles (Triggers only when printing) --- */
+        @media print {
+            /* Hide all web UI layout elements */
+            .controls, h2 {
+                display: none !important;
+            }
+            body {
+                margin: 0;
+                background: none;
+            }
+            #preview-container {
+                padding: 0;
+                background: none;
+                display: block; /* Stack labels sequentially for the feed roll */
+            }
+            .label {
+                border: none; /* Remove guidelines for clean print output */
+                page-break-after: always;
+                break-after: page; /* Forces each label onto a new physical sticker template */
+                width: 4in;
+                height: 2in;
+            }
+        }
+
+        /* Set the physical page size to match your sticker media */
+        @page {
+            size: 4in 2in;
+            margin: 0; /* Keeps printer margins from shifting your text alignment */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <h2>Label Generator Setup</h2>
+        <p>Enter data format: <strong>PartNumber, Description</strong> (Separate lines for multiple labels)</p>
+        <textarea id="data-input" placeholder="PN-1001, Heavy Duty Steel Widget&#10;PN-1002, Gadget Adapter Type-B&#10;PN-1003, Standard Replacement Bolt M6"></textarea>
+        <br>
+        <button onclick="generateLabels()">Update Layout Viewer</button>
+        <button class="print-btn" onclick="window.print()">Print Labels</button>
+    </div>
+
+    <h2>Layout Viewer</h2>
+    <div id="preview-container">
+        <div class="label">
+            <div class="part-number">SAMPLE-PN</div>
+            <div class="description">Your live layout preview will update here once you input data and click generate.</div>
+        </div>
+    </div>
+
+    <script>
+        function generateLabels() {
+            const input = document.getElementById('data-input').value;
+            const container = document.getElementById('preview-container');
+            
+            // Clear current preview space
+            container.innerHTML = '';
+            
+            // Split layout inputs line by line
+            const lines = input.split('\n');
+            
+            lines.forEach(line => {
+                if (line.trim() === '') return; // Safely skip empty lines
+                
+                // Split row data by the first comma found
+                const commaIndex = line.indexOf(',');
+                let pn = line;
+                let desc = '';
+                
+                if (commaIndex !== -1) {
+                    pn = line.substring(0, commaIndex).trim();
+                    desc = line.substring(commaIndex + 1).trim();
+                }
+                
+                // Construct the DOM nodes for the sticker layout
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'label';
+                
+                labelDiv.innerHTML = `
+                    <div class="part-number">${escapeHtml(pn)}</div>
+                    <div class="description">${escapeHtml(desc)}</div>
+                `;
+                
+                container.appendChild(labelDiv);
+            });
+        }
+
+        // Helper function to sanitize user text input injection
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
