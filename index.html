@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Excel Label Printer with QR Code</title>
+    <title>WH Issuing Label Printer</title>
     <style>
         /* --- UI Styles (Visible on Screen Only) --- */
         body {
@@ -210,9 +210,8 @@
 <body>
 
     <div class="controls">
-        <h2>Excel Label Generator</h2>
+        <h2>WH Issuing Label Generator</h2>
         <p>Paste directly from Excel (Format: <strong>[Res. Item] | PN | Desc | Qty | WO | Date | SN / Batch</strong>):</p>
-        <p style="font-size: 12px; color: #666; margin-top: -5px;"><em>* Note: If column 1 is longer than 3 characters, it is automatically recognized as Part Number (PN).</em></p>
         <textarea id="data-input" placeholder="Copy rows from Excel and paste them here directly..." oninput="generateLabels()"></textarea>
         
         <div class="options">
