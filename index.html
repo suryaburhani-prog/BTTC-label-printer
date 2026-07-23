@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WH Issuing Label Printer</title>
+    <title>Excel Label Printer with QR Code</title>
     <style>
         /* --- UI Styles (Visible on Screen Only) --- */
         body {
@@ -80,12 +80,17 @@
             position: relative;
         }
 
-        /* Header with Logo + Entity Name */
+        /* Header with Logo + Entity Name (Left) and QR Code (Right) */
         .label-header {
             display: flex;
             align-items: center;
-            gap: 12px;
+            justify-content: space-between; /* Pushes QR code to top-right corner */
             margin-bottom: 4px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
         .logo {
             height: 33px;
@@ -97,6 +102,11 @@
             font-weight: bold;
             color: #111;
             letter-spacing: 0.5px;
+        }
+        .qr-code-img {
+            height: 40px;
+            width: 40px;
+            object-fit: contain;
         }
 
         /* Part Number Styling */
@@ -200,8 +210,9 @@
 <body>
 
     <div class="controls">
-        <h2>WH Issuing Label Printer</h2>
+        <h2>Excel Label Generator</h2>
         <p>Paste directly from Excel (Format: <strong>[Res. Item] | PN | Desc | Qty | WO | Date | SN / Batch</strong>):</p>
+        <p style="font-size: 12px; color: #666; margin-top: -5px;"><em>* Note: If column 1 is longer than 3 characters, it is automatically recognized as Part Number (PN).</em></p>
         <textarea id="data-input" placeholder="Copy rows from Excel and paste them here directly..." oninput="generateLabels()"></textarea>
         
         <div class="options">
@@ -220,11 +231,14 @@
         <!-- Default sample preview -->
         <div class="label">
             <div class="label-header">
-                <img class="logo" alt="SLB Logo" src="https://slb.widen.net/content/mqqr1tincc/jpeg/SLB_Logo_Black_R.jpeg?w=640&keep=c&crop=yes&quality=80&x.portal_shortcode_generated=fp1w1w0f&x.app=portals">
-                <span class="entity-name">BTTC CAM A425</span>
+                <div class="header-left">
+                    <img class="logo" alt="SLB Logo" src="https://slb.widen.net/content/mqqr1tincc/jpeg/SLB_Logo_Black_R.jpeg?w=640&keep=c&crop=yes&quality=80&x.portal_shortcode_generated=fp1w1w0f&x.app=portals">
+                    <span class="entity-name">BTTC CAM A425</span>
+                </div>
+                <img class="qr-code-img" alt="QR Code" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SAMPLE-PN_1_BATCH-001">
             </div>
             <div class="part-number">SAMPLE-PN</div>
-            <div class="description">Paste your Excel data above to view formatted stickers with the logo, WO, and Res Item automatically.</div>
+            <div class="description">Paste your Excel data above to view formatted stickers with the logo, QR code, WO, and Res Item automatically.</div>
             <div class="wo-sn-row">
                 <div class="wo-left">WO: 123456789012</div>
                 <div class="sn-right">SN/Batch: BATCH-001</div>
@@ -270,12 +284,9 @@
                 }
 
                 let resItem = '', pn = '', desc = '', qty = '', wo = '', date = '', snBatch = '';
-
-                // Smart Detection Logic: Check if column 1 is > 3 characters
                 const isFirstColPN = cols[0] && cols[0].length > 3;
 
                 if (isFirstColPN) {
-                    // Starts from Part Number (No Res. Item column present)
                     pn      = cols[0] || '';
                     desc    = cols[1] || '';
                     qty     = cols[2] || '';
@@ -283,7 +294,6 @@
                     date    = cols[4] || '';
                     snBatch = cols[5] || '';
                 } else {
-                    // Standard mapping starting with Res. Item
                     resItem = cols[0] || '';
                     pn      = cols[1] || '';
                     desc    = cols[2] || '';
@@ -292,6 +302,10 @@
                     date    = cols[5] || '';
                     snBatch = cols[6] || '';
                 }
+
+                // Generate QR String: PN_QTY_SN/BATCH
+                const qrValue = `${pn}_${qty}_${snBatch}`;
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrValue)}`;
 
                 // Quantity duplication handler
                 let copies = 1;
@@ -308,8 +322,11 @@
                     
                     labelDiv.innerHTML = `
                         <div class="label-header">
-                            <img class="logo" alt="SLB Logo" src="${LOGO_URL}">
-                            <span class="entity-name">BTTC CAM A425</span>
+                            <div class="header-left">
+                                <img class="logo" alt="SLB Logo" src="${LOGO_URL}">
+                                <span class="entity-name">BTTC CAM A425</span>
+                            </div>
+                            <img class="qr-code-img" alt="QR Code" src="${qrUrl}">
                         </div>
                         <div class="part-number">${escapeHtml(pn)}</div>
                         <div class="description">${escapeHtml(desc)}</div>
